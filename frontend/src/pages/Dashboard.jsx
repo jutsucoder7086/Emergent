@@ -169,7 +169,9 @@ export default function Dashboard() {
             </div>
             <div>
               <h1 className="text-2xl font-bold tracking-tight">Finance Tracker</h1>
-              <p className="text-xs text-muted-foreground uppercase tracking-wider">Personal Dashboard</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                {user?.name || "Personal Dashboard"}
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -189,6 +191,15 @@ export default function Dashboard() {
             >
               <Plus className="w-4 h-4 mr-2" />
               Add Transaction
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleLogout}
+              className="border-white/10 hover:bg-white/5"
+              data-testid="logout-button"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Logout
             </Button>
           </div>
         </div>
