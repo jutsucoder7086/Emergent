@@ -100,6 +100,13 @@ export default function Dashboard() {
     navigate("/login");
   };
 
+  const handleProfileUpdate = () => {
+    const userData = localStorage.getItem("user");
+    if (userData) {
+      setUser(JSON.parse(userData));
+    }
+  };
+
   const handleTransactionAdded = () => {
     fetchData();
     setIsFormOpen(false);
