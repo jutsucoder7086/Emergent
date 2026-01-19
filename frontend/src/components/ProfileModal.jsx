@@ -67,6 +67,7 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
         name: response.data.name || "",
         email: response.data.email || "",
         gender: response.data.gender || "male",
+        profile_picture: response.data.profile_picture || null,
         dob: response.data.dob || "",
         occupation: response.data.occupation || "",
         phone: response.data.phone || "",
@@ -77,6 +78,46 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
       toast.error("Failed to load profile");
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleProfilePictureChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // Check file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("Image size should be less than 5MB");
+        return;
+      }
+
+      // Check file type
+      if (!file.type.startsWith('image/')) {
+        toast.error("Please select an image file");
+        return;
+      }
+
+      // Convert to base64
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setProfileData({ ...profileData, profile_picture: reader.result });
+        // Auto-save profile picture
+        saveProfilePicture(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const saveProfilePicture = async (imageData) => {
+    try {
+      const api = createAxiosInstance();
+      await api.put(`${API}/auth/profile`, {
+        profile_picture: imageData
+      });
+      toast.success("Profile picture updated!");
+      if (onProfileUpdate) onProfileUpdate();
+    } catch (error) {
+      console.error("Error updating profile picture:", error);
+      toast.error("Failed to update profile picture");
     }
   };
 
