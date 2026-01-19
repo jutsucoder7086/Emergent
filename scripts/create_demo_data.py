@@ -24,6 +24,7 @@ async def create_demo_data():
         "id": user1_id,
         "email": "demo1@example.com",
         "name": "John Doe",
+        "gender": "male",
         "hashed_password": pwd_context.hash("password123"),
         "created_at": datetime.now(timezone.utc).isoformat()
     }
@@ -35,6 +36,7 @@ async def create_demo_data():
         "id": user2_id,
         "email": "demo2@example.com",
         "name": "Jane Smith",
+        "gender": "female",
         "hashed_password": pwd_context.hash("password123"),
         "created_at": datetime.now(timezone.utc).isoformat()
     }
