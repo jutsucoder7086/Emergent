@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-01-19T12:10:23.477138",
+  "total_tests": 10,
+  "passed_tests": 10,
+  "success_rate": "100.0%",
+  "results": [
+    {
+      "test": "API Root Endpoint",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Create Transaction (income)",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Create Transaction (expense)",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get Transactions",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get Transactions (month=1, year=2026)",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get Summary",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get Category Breakdown",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Export CSV",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Delete Transaction",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get Transactions",
+      "status": "PASSED",
+      "details": "Status: 200"
+    }
+  ]
+}
