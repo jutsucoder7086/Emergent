@@ -44,6 +44,7 @@ export default function Dashboard() {
   const [selectedYear, setSelectedYear] = useState("");
   const [user, setUser] = useState(null);
   const [userGender, setUserGender] = useState("male");
+  const [userProfilePicture, setUserProfilePicture] = useState(null);
 
   useEffect(() => {
     const userData = localStorage.getItem("user");
@@ -51,21 +52,22 @@ export default function Dashboard() {
       setUser(JSON.parse(userData));
     }
     
-    // Fetch user gender for profile picture
-    fetchUserGender();
+    // Fetch user gender and profile picture
+    fetchUserProfile();
     
     const now = new Date();
     setSelectedMonth((now.getMonth() + 1).toString());
     setSelectedYear(now.getFullYear().toString());
   }, []);
 
-  const fetchUserGender = async () => {
+  const fetchUserProfile = async () => {
     try {
       const api = createAxiosInstance();
       const response = await api.get(`${API}/auth/me`);
       setUserGender(response.data.gender || "male");
+      setUserProfilePicture(response.data.profile_picture || null);
     } catch (error) {
-      console.error("Error fetching user gender:", error);
+      console.error("Error fetching user profile:", error);
     }
   };
 
