@@ -132,10 +132,13 @@ export default function Dashboard() {
     setEditingTransaction(null);
   };
 
-  const handleExportCSV = async () => {
+  const handleExport = async (format) => {
     try {
       const api = createAxiosInstance();
-      const response = await api.get(`${API}/export-csv`, {
+      const endpoint = format === 'csv' ? 'export-csv' : format === 'excel' ? 'export-excel' : 'export-pdf';
+      const extension = format === 'csv' ? 'csv' : format === 'excel' ? 'xlsx' : 'pdf';
+      
+      const response = await api.get(`${API}/${endpoint}`, {
         params: { month: selectedMonth, year: selectedYear },
         responseType: "blob",
       });
@@ -143,18 +146,18 @@ export default function Dashboard() {
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", `transactions_${selectedYear}_${selectedMonth}.csv`);
+      link.setAttribute("download", `transactions_${selectedYear}_${selectedMonth}.${extension}`);
       document.body.appendChild(link);
       link.click();
       link.remove();
-      toast.success("CSV exported successfully!");
+      toast.success(`${format.toUpperCase()} exported successfully!`);
     } catch (error) {
-      console.error("Error exporting CSV:", error);
+      console.error("Error exporting:", error);
       if (error.response?.status === 401) {
         toast.error("Session expired. Please login again.");
         handleLogout();
       } else {
-        toast.error("Failed to export CSV");
+        toast.error(`Failed to export ${format.toUpperCase()}`);
       }
     }
   };
