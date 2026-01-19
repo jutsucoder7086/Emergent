@@ -191,6 +191,12 @@ export default function Dashboard() {
     "July", "August", "September", "October", "November", "December"
   ];
 
+  const PROFILE_IMAGES = {
+    male: "https://images.unsplash.com/photo-1736939615657-590b2dce72cc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2MzR8MHwxfHNlYXJjaHwxfHxhbmltZSUyMG1hbGUlMjBwcm9maWxlJTIwcGljdHVyZSUyMHByb2Zlc3Npb25hbHxlbnwwfHx8fDE3Njg4MjkzNTZ8MA&ixlib=rb-4.1.0&q=85",
+    female: "https://images.unsplash.com/photo-1726643939988-22f4e42c4f1f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDJ8MHwxfHNlYXJjaHwxfHxhbmltZSUyMGZlbWFsZSUyMHByb2ZpbGUlMjBwaWN0dXJlJTIwcHJvZmVzc2lvbmFsfGVufDB8fHx8MTc2ODgyOTM2M3ww&ixlib=rb-4.1.0&q=85",
+    other: "https://images.unsplash.com/photo-1736939615657-590b2dce72cc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2MzR8MHwxfHNlYXJjaHwxfHxhbmltZSUyMG1hbGUlMjBwcm9maWxlJTIwcGljdHVyZSUyMHByb2Zlc3Npb25hbHxlbnwwfHx8fDE3Njg4MjkzNTZ8MA&ixlib=rb-4.1.0&q=85"
+  };
+
   return (
     <div className="min-h-screen bg-[#09090b] text-[#fafafa]">
       {/* Header */}
