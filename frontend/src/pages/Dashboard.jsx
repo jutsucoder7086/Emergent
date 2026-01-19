@@ -204,9 +204,9 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-[#fafafa]">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
-      <header className="bg-background/80 backdrop-blur-xl border-b border-white/5 sticky top-0 z-50">
+      <header className="bg-card/80 backdrop-blur-xl border-b border-border sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#10b981] to-[#059669] flex items-center justify-center">
