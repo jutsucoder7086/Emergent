@@ -28,7 +28,7 @@ const CATEGORIES = {
   expense: ["Food", "Transport", "Bills", "Shopping", "Entertainment", "Healthcare", "Education", "Other"],
 };
 
-export default function TransactionForm({ open, onClose, onSuccess }) {
+export default function TransactionForm({ open, onClose, onSuccess, transaction = null }) {
   const [formData, setFormData] = useState({
     type: "expense",
     amount: "",
@@ -37,6 +37,27 @@ export default function TransactionForm({ open, onClose, onSuccess }) {
     date: new Date().toISOString().split("T")[0],
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Update form when transaction prop changes
+  useEffect(() => {
+    if (transaction) {
+      setFormData({
+        type: transaction.type,
+        amount: transaction.amount.toString(),
+        category: transaction.category,
+        description: transaction.description || "",
+        date: transaction.date,
+      });
+    } else {
+      setFormData({
+        type: "expense",
+        amount: "",
+        category: "",
+        description: "",
+        date: new Date().toISOString().split("T")[0],
+      });
+    }
+  }, [transaction, open]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
