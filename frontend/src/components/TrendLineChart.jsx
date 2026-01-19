@@ -78,7 +78,7 @@ export default function TrendLineChart({ transactions, selectedYear }) {
           <Tooltip content={<CustomTooltip />} />
           <Legend
             wrapperStyle={{ paddingTop: '20px' }}
-            formatter={(value) => <span className="text-sm capitalize text-[#fafafa]">{value}</span>}
+            formatter={(value) => <span className="text-sm capitalize text-foreground">{value}</span>}
           />
           <Line
             type="monotone"
