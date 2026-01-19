@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Edit2, Save, X, User, Mail, Briefcase, Phone, MapPin, Calendar } from "lucide-react";
+import { Edit2, Save, User, Mail, Briefcase, Phone, MapPin, Calendar } from "lucide-react";
 import { toast } from "sonner";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
