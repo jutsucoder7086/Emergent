@@ -89,6 +89,23 @@ async def get_transactions(month: Optional[str] = None, year: Optional[str] = No
     
     return transactions
 
+@api_router.put("/transactions/{transaction_id}", response_model=Transaction)
+async def update_transaction(transaction_id: str, transaction: TransactionCreate):
+    existing = await db.transactions.find_one({"id": transaction_id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    
+    update_data = transaction.model_dump()
+    update_data['id'] = transaction_id
+    update_data['created_at'] = existing['created_at']
+    
+    await db.transactions.replace_one({"id": transaction_id}, update_data)
+    
+    if isinstance(update_data['created_at'], str):
+        update_data['created_at'] = datetime.fromisoformat(update_data['created_at'])
+    
+    return Transaction(**update_data)
+
 @api_router.delete("/transactions/{transaction_id}")
 async def delete_transaction(transaction_id: str):
     result = await db.transactions.delete_one({"id": transaction_id})
