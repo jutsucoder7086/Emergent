@@ -42,7 +42,7 @@ export default function CategoryPieChart({ categoryBreakdown }) {
   };
 
   return (
-    <div className="bg-[#18181b] rounded-xl border border-[#27272a] p-6 h-full" data-testid="category-pie-chart">
+    <div className="bg-card rounded-xl border border-border p-6 h-full" data-testid="category-pie-chart">
       <div className="mb-4">
         <h2 className="text-2xl font-bold tracking-tight">Expense Breakdown</h2>
         <p className="text-xs text-muted-foreground uppercase tracking-wider mt-1">
@@ -74,7 +74,7 @@ export default function CategoryPieChart({ categoryBreakdown }) {
             <Legend
               verticalAlign="bottom"
               height={36}
-              formatter={(value) => <span className="text-sm text-[#fafafa]">{value}</span>}
+              formatter={(value) => <span className="text-sm text-foreground">{value}</span>}
             />
           </PieChart>
         </ResponsiveContainer>
