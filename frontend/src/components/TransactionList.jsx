@@ -12,7 +12,7 @@ export default function TransactionList({ transactions, onDelete, onEdit }) {
   };
 
   return (
-    <div className="bg-[#18181b] rounded-xl border border-[#27272a] p-6" data-testid="transaction-list">
+    <div className="bg-card rounded-xl border border-border p-6" data-testid="transaction-list">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Recent Transactions</h2>
@@ -32,7 +32,7 @@ export default function TransactionList({ transactions, onDelete, onEdit }) {
           {transactions.map((trans) => (
             <div
               key={trans.id}
-              className="flex items-center justify-between p-4 rounded-lg bg-[#27272a]/30 border border-white/5 hover:border-white/10 transition-colors"
+              className="flex items-center justify-between p-4 rounded-lg bg-muted/30 border border-border hover:border-primary/30 transition-colors"
               data-testid={`transaction-item-${trans.id}`}
             >
               <div className="flex items-center gap-4 flex-1">
