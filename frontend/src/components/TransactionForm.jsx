@@ -23,6 +23,15 @@ import { toast } from "sonner";
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+const createAxiosInstance = () => {
+  const token = localStorage.getItem("token");
+  return axios.create({
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+};
+
 const CATEGORIES = {
   income: ["Salary", "Freelance", "Investment", "Business", "Gift", "Other"],
   expense: ["Food", "Transport", "Bills", "Shopping", "Entertainment", "Healthcare", "Education", "Other"],
