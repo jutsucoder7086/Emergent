@@ -15,6 +15,7 @@ import SummaryCards from "@/components/SummaryCards";
 import CategoryPieChart from "@/components/CategoryPieChart";
 import MonthlyBarChart from "@/components/MonthlyBarChart";
 import TrendLineChart from "@/components/TrendLineChart";
+import ProfileModal from "@/components/ProfileModal";
 import { toast } from "sonner";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
