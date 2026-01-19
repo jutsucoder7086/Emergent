@@ -56,14 +56,15 @@ export default function Dashboard() {
   const fetchData = async () => {
     setIsLoading(true);
     try {
+      const api = createAxiosInstance();
       const [transRes, summaryRes, categoryRes] = await Promise.all([
-        axios.get(`${API}/transactions`, {
+        api.get(`${API}/transactions`, {
           params: { month: selectedMonth, year: selectedYear },
         }),
-        axios.get(`${API}/summary`, {
+        api.get(`${API}/summary`, {
           params: { month: selectedMonth, year: selectedYear },
         }),
-        axios.get(`${API}/category-breakdown`, {
+        api.get(`${API}/category-breakdown`, {
           params: { month: selectedMonth, year: selectedYear },
         }),
       ]);
@@ -73,7 +74,12 @@ export default function Dashboard() {
       setCategoryBreakdown(categoryRes.data);
     } catch (error) {
       console.error("Error fetching data:", error);
-      toast.error("Failed to load data");
+      if (error.response?.status === 401) {
+        toast.error("Session expired. Please login again.");
+        handleLogout();
+      } else {
+        toast.error("Failed to load data");
+      }
     } finally {
       setIsLoading(false);
     }
