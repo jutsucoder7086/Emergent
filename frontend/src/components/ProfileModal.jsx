@@ -211,14 +211,13 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
             </div>
           ) : (
             /* Edit Mode */
-            <div className="py-6 px-4">
-              <h2 className="text-2xl font-bold tracking-tight mb-6 text-center">Edit Profile</h2>
+            <div className="py-4 px-4">
+              <h2 className="text-xl font-bold tracking-tight mb-4 text-center">Edit Profile</h2>
 
-              <div className="space-y-4">
-                {/* Name */}
-                <div className="space-y-2">
-                  <Label htmlFor="name" className="text-sm text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                    <User className="w-4 h-4" />
+              <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                {/* Name - Full Width */}
+                <div className="col-span-2 space-y-1">
+                  <Label htmlFor="name" className="text-xs text-muted-foreground uppercase tracking-wider">
                     Full Name
                   </Label>
                   <Input
@@ -226,21 +225,21 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
                     type="text"
                     value={profileData.name}
                     onChange={(e) => setProfileData({ ...profileData, name: e.target.value })}
-                    className="bg-[#27272a]/50 border-white/10 focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50"
+                    className="bg-[#27272a]/50 border-white/10 focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50 h-9"
                     data-testid="edit-name-input"
                   />
                 </div>
 
                 {/* Gender */}
-                <div className="space-y-2">
-                  <Label htmlFor="gender" className="text-sm text-muted-foreground uppercase tracking-wider">
+                <div className="space-y-1">
+                  <Label htmlFor="gender" className="text-xs text-muted-foreground uppercase tracking-wider">
                     Gender
                   </Label>
                   <Select
                     value={profileData.gender}
                     onValueChange={(value) => setProfileData({ ...profileData, gender: value })}
                   >
-                    <SelectTrigger className="bg-[#27272a]/50 border-white/10" data-testid="gender-select">
+                    <SelectTrigger className="bg-[#27272a]/50 border-white/10 h-9" data-testid="gender-select">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-[#18181b] border-[#27272a]">
@@ -252,9 +251,8 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
                 </div>
 
                 {/* Date of Birth */}
-                <div className="space-y-2">
-                  <Label htmlFor="dob" className="text-sm text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                    <Calendar className="w-4 h-4" />
+                <div className="space-y-1">
+                  <Label htmlFor="dob" className="text-xs text-muted-foreground uppercase tracking-wider">
                     Date of Birth
                   </Label>
                   <Input
@@ -262,15 +260,14 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
                     type="date"
                     value={profileData.dob}
                     onChange={(e) => setProfileData({ ...profileData, dob: e.target.value })}
-                    className="bg-[#27272a]/50 border-white/10 focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50"
+                    className="bg-[#27272a]/50 border-white/10 focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50 h-9"
                     data-testid="edit-dob-input"
                   />
                 </div>
 
                 {/* Occupation */}
-                <div className="space-y-2">
-                  <Label htmlFor="occupation" className="text-sm text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                    <Briefcase className="w-4 h-4" />
+                <div className="space-y-1">
+                  <Label htmlFor="occupation" className="text-xs text-muted-foreground uppercase tracking-wider">
                     Occupation
                   </Label>
                   <Input
@@ -278,16 +275,15 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
                     type="text"
                     value={profileData.occupation}
                     onChange={(e) => setProfileData({ ...profileData, occupation: e.target.value })}
-                    className="bg-[#27272a]/50 border-white/10 focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50"
+                    className="bg-[#27272a]/50 border-white/10 focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50 h-9"
                     placeholder="e.g., Software Engineer"
                     data-testid="edit-occupation-input"
                   />
                 </div>
 
                 {/* Phone */}
-                <div className="space-y-2">
-                  <Label htmlFor="phone" className="text-sm text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                    <Phone className="w-4 h-4" />
+                <div className="space-y-1">
+                  <Label htmlFor="phone" className="text-xs text-muted-foreground uppercase tracking-wider">
                     Phone Number
                   </Label>
                   <Input
@@ -295,16 +291,15 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
                     type="tel"
                     value={profileData.phone}
                     onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
-                    className="bg-[#27272a]/50 border-white/10 focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50"
+                    className="bg-[#27272a]/50 border-white/10 focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50 h-9"
                     placeholder="+91 9876543210"
                     data-testid="edit-phone-input"
                   />
                 </div>
 
-                {/* Address */}
-                <div className="space-y-2">
-                  <Label htmlFor="address" className="text-sm text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                    <MapPin className="w-4 h-4" />
+                {/* Address - Full Width */}
+                <div className="col-span-2 space-y-1">
+                  <Label htmlFor="address" className="text-xs text-muted-foreground uppercase tracking-wider">
                     Address
                   </Label>
                   <Textarea
@@ -313,17 +308,17 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
                     onChange={(e) => setProfileData({ ...profileData, address: e.target.value })}
                     className="bg-[#27272a]/50 border-white/10 focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50 resize-none"
                     placeholder="Enter your address"
-                    rows={3}
+                    rows={2}
                     data-testid="edit-address-input"
                   />
                 </div>
 
-                {/* Buttons */}
-                <div className="flex gap-3 pt-4">
+                {/* Buttons - Full Width */}
+                <div className="col-span-2 flex gap-3 pt-2">
                   <Button
                     onClick={() => setIsEditing(false)}
                     variant="outline"
-                    className="flex-1 border-white/10 hover:bg-white/5"
+                    className="flex-1 border-white/10 hover:bg-white/5 h-9"
                     data-testid="cancel-edit-button"
                   >
                     Cancel
@@ -331,11 +326,11 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
                   <Button
                     onClick={handleSave}
                     disabled={isSaving}
-                    className="flex-1 bg-[#10b981] hover:bg-[#059669] text-white shadow-[0_0_15px_rgba(16,185,129,0.3)] active:scale-95 transition-all"
+                    className="flex-1 bg-[#10b981] hover:bg-[#059669] text-white shadow-[0_0_15px_rgba(16,185,129,0.3)] active:scale-95 transition-all h-9"
                     data-testid="save-profile-button"
                   >
                     <Save className="w-4 h-4 mr-2" />
-                    {isSaving ? "Saving..." : "Save Changes"}
+                    {isSaving ? "Saving..." : "Save"}
                   </Button>
                 </div>
               </div>
