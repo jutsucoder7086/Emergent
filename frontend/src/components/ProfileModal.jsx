@@ -180,11 +180,28 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
               <div className="relative mb-4">
                 <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-[#10b981] shadow-[0_0_30px_rgba(16,185,129,0.3)]">
                   <img
-                    src={PROFILE_IMAGES[profileData.gender]}
+                    src={profileData.profile_picture || PROFILE_IMAGES[profileData.gender]}
                     alt="Profile"
                     className="w-full h-full object-cover"
                   />
                 </div>
+                {/* Edit Profile Picture Button */}
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#10b981] hover:bg-[#059669] border-2 border-[#18181b] flex items-center justify-center cursor-pointer transition-all shadow-lg"
+                  data-testid="edit-picture-button"
+                >
+                  <Camera className="w-4 h-4 text-white" />
+                </button>
+                {/* Hidden File Input */}
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleProfilePictureChange}
+                  className="hidden"
+                  data-testid="picture-input"
+                />
               </div>
 
               {/* Name and Email */}
