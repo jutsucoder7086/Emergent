@@ -260,30 +260,44 @@ export default function Dashboard() {
               <Plus className="w-4 h-4 mr-2" />
               Add Transaction
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setIsProfileOpen(true)}
-              className="hover:bg-white/5 relative"
-              data-testid="profile-button"
-            >
-              <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-[#10b981]">
-                <img
-                  src={PROFILE_IMAGES[userGender]}
-                  alt="Profile"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleLogout}
-              className="hover:bg-white/5 hover:text-[#f43f5e]"
-              data-testid="logout-button"
-            >
-              <LogOut className="w-5 h-5" />
-            </Button>
+            
+            {/* Profile Dropdown Menu */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="hover:bg-white/5 relative"
+                  data-testid="profile-menu-button"
+                >
+                  <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-[#10b981]">
+                    <img
+                      src={PROFILE_IMAGES[userGender]}
+                      alt="Profile"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="bg-[#18181b] border-[#27272a]" align="end">
+                <DropdownMenuItem 
+                  onClick={() => setIsProfileOpen(true)}
+                  className="hover:bg-white/5 cursor-pointer"
+                  data-testid="my-profile-menu-item"
+                >
+                  <UserCircle className="w-4 h-4 mr-2" />
+                  My Profile
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  onClick={handleLogout}
+                  className="hover:bg-white/5 hover:text-[#f43f5e] cursor-pointer"
+                  data-testid="logout-menu-item"
+                >
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </header>
