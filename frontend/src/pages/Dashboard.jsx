@@ -215,7 +215,7 @@ export default function Dashboard() {
 
               {/* Transaction List */}
               <div className="lg:col-span-12">
-                <TransactionList transactions={transactions} onDelete={handleDeleteTransaction} />
+                <TransactionList transactions={transactions} onDelete={handleDeleteTransaction} onEdit={handleEditTransaction} />
               </div>
             </div>
           </>
@@ -225,8 +225,9 @@ export default function Dashboard() {
       {/* Transaction Form Dialog */}
       <TransactionForm
         open={isFormOpen}
-        onClose={() => setIsFormOpen(false)}
+        onClose={handleCloseForm}
         onSuccess={handleTransactionAdded}
+        transaction={editingTransaction}
       />
     </div>
   );
