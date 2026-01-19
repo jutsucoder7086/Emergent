@@ -38,8 +38,8 @@ export default function SummaryCards({ summary }) {
       title: "Transactions",
       amount: summary.transaction_count,
       icon: Activity,
-      color: "#a1a1aa",
-      bg: "bg-[#27272a]",
+      color: "#10b981",
+      bg: "bg-muted",
       isCount: true,
       testId: "transaction-count-card"
     },
@@ -50,7 +50,7 @@ export default function SummaryCards({ summary }) {
       {cards.map((card, idx) => (
         <div
           key={idx}
-          className="bg-[#18181b] rounded-xl border border-[#27272a] p-6 hover:border-[#10b981]/30 transition-colors"
+          className="bg-card rounded-xl border border-border p-6 hover:border-primary/30 transition-colors"
           data-testid={card.testId}
         >
           <div className="flex items-center justify-between mb-4">
