@@ -51,6 +51,7 @@ class User(BaseModel):
     email: EmailStr
     name: str
     hashed_password: str
+    gender: Optional[Literal["male", "female", "other"]] = "male"
     dob: Optional[str] = None
     occupation: Optional[str] = None
     phone: Optional[str] = None
@@ -61,6 +62,7 @@ class UserRegister(BaseModel):
     email: EmailStr
     password: str
     name: str
+    gender: Optional[Literal["male", "female", "other"]] = "male"
 
 class UserLogin(BaseModel):
     email: EmailStr
@@ -68,6 +70,7 @@ class UserLogin(BaseModel):
 
 class UserProfileUpdate(BaseModel):
     name: Optional[str] = None
+    gender: Optional[Literal["male", "female", "other"]] = None
     dob: Optional[str] = None
     occupation: Optional[str] = None
     phone: Optional[str] = None
