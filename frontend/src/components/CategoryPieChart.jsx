@@ -30,7 +30,7 @@ export default function CategoryPieChart({ categoryBreakdown }) {
   const CustomTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-[#18181b] border border-[#27272a] rounded-lg p-3 shadow-xl">
+        <div className="bg-popover border border-border rounded-lg p-3 shadow-xl">
           <p className="text-sm font-semibold">{payload[0].name}</p>
           <p className="text-lg font-mono font-bold text-[#f43f5e]">
             {formatCurrency(payload[0].value)}
