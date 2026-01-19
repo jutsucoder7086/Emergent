@@ -75,6 +75,9 @@ export default function TransactionForm({ open, onClose, onSuccess }) {
       <DialogContent className="bg-[#18181b] border-[#27272a] text-[#fafafa]" data-testid="transaction-form-dialog">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold tracking-tight">Add Transaction</DialogTitle>
+          <DialogDescription className="text-sm text-muted-foreground">
+            Add a new income or expense transaction to track your finances.
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 mt-4">
           <div className="space-y-2">
