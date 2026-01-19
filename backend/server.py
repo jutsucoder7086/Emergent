@@ -1,16 +1,19 @@
-from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional, Literal
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from fastapi.responses import StreamingResponse
 import io
 import csv
+import jwt
+from passlib.context import CryptContext
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -20,6 +23,13 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
+# Security
+SECRET_KEY = os.environ.get('JWT_SECRET_KEY', 'your-secret-key-change-this-in-production')
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+security = HTTPBearer()
+
 # Create the main app without a prefix
 app = FastAPI()
 
@@ -27,10 +37,34 @@ app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
 # Define Models
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(datetime.now(timezone.utc).timestamp()))
+    email: EmailStr
+    name: str
+    hashed_password: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class UserRegister(BaseModel):
+    email: EmailStr
+    password: str
+    name: str
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+    user: dict
+
 class Transaction(BaseModel):
     model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(datetime.now(timezone.utc).timestamp()))
+    user_id: str
     type: Literal["income", "expense"]
     amount: float
     category: str
@@ -57,14 +91,95 @@ class CategoryBreakdown(BaseModel):
     count: int
     type: str
 
-# Routes
-@api_router.get("/")
-async def root():
-    return {"message": "Finance Tracker API"}
+# Helper functions
+def verify_password(plain_password, hashed_password):
+    return pwd_context.verify(plain_password, hashed_password)
 
+def get_password_hash(password):
+    return pwd_context.hash(password)
+
+def create_access_token(data: dict):
+    to_encode = data.copy()
+    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    token = credentials.credentials
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        user_id: str = payload.get("sub")
+        if user_id is None:
+            raise HTTPException(status_code=401, detail="Invalid authentication credentials")
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token has expired")
+    except jwt.JWTError:
+        raise HTTPException(status_code=401, detail="Could not validate credentials")
+    
+    user = await db.users.find_one({"id": user_id}, {"_id": 0})
+    if user is None:
+        raise HTTPException(status_code=401, detail="User not found")
+    return user
+
+# Auth Routes
+@api_router.post("/auth/register", response_model=Token)
+async def register(user_data: UserRegister):
+    # Check if user already exists
+    existing_user = await db.users.find_one({"email": user_data.email}, {"_id": 0})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Create new user
+    hashed_password = get_password_hash(user_data.password)
+    user = User(
+        email=user_data.email,
+        name=user_data.name,
+        hashed_password=hashed_password
+    )
+    
+    user_dict = user.model_dump()
+    user_dict['created_at'] = user_dict['created_at'].isoformat()
+    
+    await db.users.insert_one(user_dict)
+    
+    # Create access token
+    access_token = create_access_token(data={"sub": user.id})
+    
+    return Token(
+        access_token=access_token,
+        token_type="bearer",
+        user={"id": user.id, "email": user.email, "name": user.name}
+    )
+
+@api_router.post("/auth/login", response_model=Token)
+async def login(user_data: UserLogin):
+    # Find user
+    user = await db.users.find_one({"email": user_data.email}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    
+    # Verify password
+    if not verify_password(user_data.password, user['hashed_password']):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    
+    # Create access token
+    access_token = create_access_token(data={"sub": user['id']})
+    
+    return Token(
+        access_token=access_token,
+        token_type="bearer",
+        user={"id": user['id'], "email": user['email'], "name": user['name']}
+    )
+
+@api_router.get("/auth/me")
+async def get_me(current_user: dict = Depends(get_current_user)):
+    return {"id": current_user['id'], "email": current_user['email'], "name": current_user['name']}
+
+# Transaction Routes (Protected)
 @api_router.post("/transactions", response_model=Transaction)
-async def create_transaction(transaction: TransactionCreate):
-    trans_obj = Transaction(**transaction.model_dump())
+async def create_transaction(transaction: TransactionCreate, current_user: dict = Depends(get_current_user)):
+    trans_obj = Transaction(user_id=current_user['id'], **transaction.model_dump())
     doc = trans_obj.model_dump()
     doc['created_at'] = doc['created_at'].isoformat()
     
@@ -72,8 +187,12 @@ async def create_transaction(transaction: TransactionCreate):
     return trans_obj
 
 @api_router.get("/transactions", response_model=List[Transaction])
-async def get_transactions(month: Optional[str] = None, year: Optional[str] = None):
-    query = {}
+async def get_transactions(
+    month: Optional[str] = None,
+    year: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    query = {"user_id": current_user['id']}
     
     # Filter by month and year if provided
     if month and year:
@@ -90,16 +209,21 @@ async def get_transactions(month: Optional[str] = None, year: Optional[str] = No
     return transactions
 
 @api_router.put("/transactions/{transaction_id}", response_model=Transaction)
-async def update_transaction(transaction_id: str, transaction: TransactionCreate):
-    existing = await db.transactions.find_one({"id": transaction_id}, {"_id": 0})
+async def update_transaction(
+    transaction_id: str,
+    transaction: TransactionCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    existing = await db.transactions.find_one({"id": transaction_id, "user_id": current_user['id']}, {"_id": 0})
     if not existing:
         raise HTTPException(status_code=404, detail="Transaction not found")
     
     update_data = transaction.model_dump()
     update_data['id'] = transaction_id
+    update_data['user_id'] = current_user['id']
     update_data['created_at'] = existing['created_at']
     
-    await db.transactions.replace_one({"id": transaction_id}, update_data)
+    await db.transactions.replace_one({"id": transaction_id, "user_id": current_user['id']}, update_data)
     
     if isinstance(update_data['created_at'], str):
         update_data['created_at'] = datetime.fromisoformat(update_data['created_at'])
@@ -107,15 +231,19 @@ async def update_transaction(transaction_id: str, transaction: TransactionCreate
     return Transaction(**update_data)
 
 @api_router.delete("/transactions/{transaction_id}")
-async def delete_transaction(transaction_id: str):
-    result = await db.transactions.delete_one({"id": transaction_id})
+async def delete_transaction(transaction_id: str, current_user: dict = Depends(get_current_user)):
+    result = await db.transactions.delete_one({"id": transaction_id, "user_id": current_user['id']})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Transaction not found")
     return {"message": "Transaction deleted"}
 
 @api_router.get("/summary", response_model=MonthlySummary)
-async def get_summary(month: Optional[str] = None, year: Optional[str] = None):
-    query = {}
+async def get_summary(
+    month: Optional[str] = None,
+    year: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    query = {"user_id": current_user['id']}
     
     if month and year:
         query['date'] = {'$regex': f'^{year}-{month.zfill(2)}'}
@@ -135,8 +263,12 @@ async def get_summary(month: Optional[str] = None, year: Optional[str] = None):
     )
 
 @api_router.get("/category-breakdown", response_model=List[CategoryBreakdown])
-async def get_category_breakdown(month: Optional[str] = None, year: Optional[str] = None):
-    query = {}
+async def get_category_breakdown(
+    month: Optional[str] = None,
+    year: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    query = {"user_id": current_user['id']}
     
     if month and year:
         query['date'] = {'$regex': f'^{year}-{month.zfill(2)}'}
@@ -166,8 +298,12 @@ async def get_category_breakdown(month: Optional[str] = None, year: Optional[str
     return list(breakdown.values())
 
 @api_router.get("/export-csv")
-async def export_csv(month: Optional[str] = None, year: Optional[str] = None):
-    query = {}
+async def export_csv(
+    month: Optional[str] = None,
+    year: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    query = {"user_id": current_user['id']}
     
     if month and year:
         query['date'] = {'$regex': f'^{year}-{month.zfill(2)}'}
