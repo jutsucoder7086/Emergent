@@ -45,6 +45,7 @@ export default function Dashboard() {
   const [user, setUser] = useState(null);
   const [userGender, setUserGender] = useState("male");
   const [userProfilePicture, setUserProfilePicture] = useState(null);
+  const [fullProfileData, setFullProfileData] = useState(null);
 
   useEffect(() => {
     const userData = localStorage.getItem("user");
@@ -66,6 +67,7 @@ export default function Dashboard() {
       const response = await api.get(`${API}/auth/me`);
       setUserGender(response.data.gender || "male");
       setUserProfilePicture(response.data.profile_picture || null);
+      setFullProfileData(response.data);
     } catch (error) {
       console.error("Error fetching user profile:", error);
     }
