@@ -215,7 +215,7 @@ export default function TransactionForm({ open, onClose, onSuccess, transaction 
               className="flex-1 bg-[#10b981] hover:bg-[#059669] text-white shadow-[0_0_15px_rgba(16,185,129,0.3)] active:scale-95 transition-all"
               data-testid="submit-button"
             >
-              {isSubmitting ? "Adding..." : "Add Transaction"}
+              {isSubmitting ? "Saving..." : transaction ? "Update Transaction" : "Add Transaction"}
             </Button>
           </div>
         </form>
