@@ -29,7 +29,7 @@ export default function MonthlyBarChart({ transactions, selectedMonth, selectedY
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-[#18181b] border border-[#27272a] rounded-lg p-3 shadow-xl">
+        <div className="bg-popover border border-border rounded-lg p-3 shadow-xl">
           <p className="text-sm font-semibold mb-2">Day {label}</p>
           {payload.map((entry, index) => (
             <div key={index} className="flex items-center gap-2">
@@ -47,7 +47,7 @@ export default function MonthlyBarChart({ transactions, selectedMonth, selectedY
   };
 
   return (
-    <div className="bg-[#18181b] rounded-xl border border-[#27272a] p-6" data-testid="monthly-bar-chart">
+    <div className="bg-card rounded-xl border border-border p-6" data-testid="monthly-bar-chart">
       <div className="mb-4">
         <h2 className="text-2xl font-bold tracking-tight">Daily Overview</h2>
         <p className="text-xs text-muted-foreground uppercase tracking-wider mt-1">
