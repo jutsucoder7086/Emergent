@@ -339,6 +339,13 @@ export default function Dashboard() {
         onSuccess={handleTransactionAdded}
         transaction={editingTransaction}
       />
+
+      {/* Profile Modal */}
+      <ProfileModal
+        open={isProfileOpen}
+        onClose={() => setIsProfileOpen(false)}
+        onProfileUpdate={handleProfileUpdate}
+      />
     </div>
   );
 }
