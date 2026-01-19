@@ -78,6 +78,7 @@ export default function TransactionForm({ open, onClose, onSuccess, transaction 
 
     setIsSubmitting(true);
     try {
+      const api = createAxiosInstance();
       const payload = {
         ...formData,
         amount: parseFloat(formData.amount),
@@ -85,10 +86,10 @@ export default function TransactionForm({ open, onClose, onSuccess, transaction 
 
       if (transaction) {
         // Update existing transaction
-        await axios.put(`${API}/transactions/${transaction.id}`, payload);
+        await api.put(`${API}/transactions/${transaction.id}`, payload);
       } else {
         // Create new transaction
-        await axios.post(`${API}/transactions`, payload);
+        await api.post(`${API}/transactions`, payload);
       }
       
       setFormData({
