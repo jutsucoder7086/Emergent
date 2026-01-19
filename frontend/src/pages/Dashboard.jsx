@@ -1,0 +1,221 @@
+import { useState, useEffect } from "react";
+import axios from "axios";
+import { Button } from "@/components/ui/button";
+import { Plus, Download, TrendingUp, TrendingDown, Wallet } from "lucide-react";
+import TransactionForm from "@/components/TransactionForm";
+import TransactionList from "@/components/TransactionList";
+import SummaryCards from "@/components/SummaryCards";
+import CategoryPieChart from "@/components/CategoryPieChart";
+import MonthlyBarChart from "@/components/MonthlyBarChart";
+import TrendLineChart from "@/components/TrendLineChart";
+import { toast } from "sonner";
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+export default function Dashboard() {
+  const [transactions, setTransactions] = useState([]);
+  const [summary, setSummary] = useState(null);
+  const [categoryBreakdown, setCategoryBreakdown] = useState([]);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [selectedMonth, setSelectedMonth] = useState("");
+  const [selectedYear, setSelectedYear] = useState("");
+
+  useEffect(() => {
+    const now = new Date();
+    setSelectedMonth((now.getMonth() + 1).toString());
+    setSelectedYear(now.getFullYear().toString());
+  }, []);
+
+  useEffect(() => {
+    if (selectedMonth && selectedYear) {
+      fetchData();
+    }
+  }, [selectedMonth, selectedYear]);
+
+  const fetchData = async () => {
+    setIsLoading(true);
+    try {
+      const [transRes, summaryRes, categoryRes] = await Promise.all([
+        axios.get(`${API}/transactions`, {
+          params: { month: selectedMonth, year: selectedYear },
+        }),
+        axios.get(`${API}/summary`, {
+          params: { month: selectedMonth, year: selectedYear },
+        }),
+        axios.get(`${API}/category-breakdown`, {
+          params: { month: selectedMonth, year: selectedYear },
+        }),
+      ]);
+
+      setTransactions(transRes.data);
+      setSummary(summaryRes.data);
+      setCategoryBreakdown(categoryRes.data);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      toast.error("Failed to load data");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleTransactionAdded = () => {
+    fetchData();
+    setIsFormOpen(false);
+    toast.success("Transaction added successfully!");
+  };
+
+  const handleDeleteTransaction = async (id) => {
+    try {
+      await axios.delete(`${API}/transactions/${id}`);
+      toast.success("Transaction deleted");
+      fetchData();
+    } catch (error) {
+      console.error("Error deleting transaction:", error);
+      toast.error("Failed to delete transaction");
+    }
+  };
+
+  const handleExportCSV = async () => {
+    try {
+      const response = await axios.get(`${API}/export-csv`, {
+        params: { month: selectedMonth, year: selectedYear },
+        responseType: "blob",
+      });
+
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `transactions_${selectedYear}_${selectedMonth}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      toast.success("CSV exported successfully!");
+    } catch (error) {
+      console.error("Error exporting CSV:", error);
+      toast.error("Failed to export CSV");
+    }
+  };
+
+  const months = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#09090b] text-[#fafafa]">
+      {/* Header */}
+      <header className="bg-background/80 backdrop-blur-xl border-b border-white/5 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#10b981] to-[#059669] flex items-center justify-center">
+              <Wallet className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">Finance Tracker</h1>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">Personal Dashboard</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              onClick={handleExportCSV}
+              className="border-white/10 hover:bg-white/5"
+              data-testid="export-csv-button"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Export CSV
+            </Button>
+            <Button
+              onClick={() => setIsFormOpen(true)}
+              className="bg-[#10b981] hover:bg-[#059669] text-white shadow-[0_0_15px_rgba(16,185,129,0.3)] active:scale-95 transition-all"
+              data-testid="add-transaction-button"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Transaction
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-6 py-8">
+        {/* Month/Year Selector */}
+        <div className="mb-6 flex gap-4">
+          <div>
+            <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">Month</label>
+            <select
+              value={selectedMonth}
+              onChange={(e) => setSelectedMonth(e.target.value)}
+              className="bg-[#27272a] border border-white/10 rounded-md px-4 py-2 text-sm focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50 outline-none"
+              data-testid="month-selector"
+            >
+              {months.map((month, idx) => (
+                <option key={idx} value={(idx + 1).toString()}>
+                  {month}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">Year</label>
+            <select
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(e.target.value)}
+              className="bg-[#27272a] border border-white/10 rounded-md px-4 py-2 text-sm focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50 outline-none"
+              data-testid="year-selector"
+            >
+              {[2024, 2025, 2026].map((year) => (
+                <option key={year} value={year.toString()}>
+                  {year}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {isLoading ? (
+          <div className="flex items-center justify-center h-64">
+            <div className="text-muted-foreground">Loading...</div>
+          </div>
+        ) : (
+          <>
+            {/* Summary Cards */}
+            {summary && <SummaryCards summary={summary} />}
+
+            {/* Charts Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+              {/* Monthly Bar Chart */}
+              <div className="lg:col-span-8">
+                <MonthlyBarChart transactions={transactions} selectedMonth={selectedMonth} selectedYear={selectedYear} />
+              </div>
+
+              {/* Category Pie Chart */}
+              <div className="lg:col-span-4">
+                <CategoryPieChart categoryBreakdown={categoryBreakdown} />
+              </div>
+
+              {/* Trend Line Chart */}
+              <div className="lg:col-span-12">
+                <TrendLineChart transactions={transactions} selectedYear={selectedYear} />
+              </div>
+
+              {/* Transaction List */}
+              <div className="lg:col-span-12">
+                <TransactionList transactions={transactions} onDelete={handleDeleteTransaction} />
+              </div>
+            </div>
+          </>
+        )}
+      </main>
+
+      {/* Transaction Form Dialog */}
+      <TransactionForm
+        open={isFormOpen}
+        onClose={() => setIsFormOpen(false)}
+        onSuccess={handleTransactionAdded}
+      />
+    </div>
+  );
+}

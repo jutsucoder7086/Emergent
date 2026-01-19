@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +6,11 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
+from typing import List, Optional, Literal
 from datetime import datetime, timezone
-
+from fastapi.responses import StreamingResponse
+import io
+import csv
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -25,46 +26,160 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
-
 # Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+class Transaction(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    id: str = Field(default_factory=lambda: str(datetime.now(timezone.utc).timestamp()))
+    type: Literal["income", "expense"]
+    amount: float
+    category: str
+    description: Optional[str] = ""
+    date: str  # ISO date string
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class TransactionCreate(BaseModel):
+    type: Literal["income", "expense"]
+    amount: float
+    category: str
+    description: Optional[str] = ""
+    date: str
 
-# Add your routes to the router instead of directly to app
+class MonthlySummary(BaseModel):
+    total_income: float
+    total_expense: float
+    net_balance: float
+    transaction_count: int
+
+class CategoryBreakdown(BaseModel):
+    category: str
+    total: float
+    count: int
+    type: str
+
+# Routes
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Finance Tracker API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+@api_router.post("/transactions", response_model=Transaction)
+async def create_transaction(transaction: TransactionCreate):
+    trans_obj = Transaction(**transaction.model_dump())
+    doc = trans_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    await db.transactions.insert_one(doc)
+    return trans_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.get("/transactions", response_model=List[Transaction])
+async def get_transactions(month: Optional[str] = None, year: Optional[str] = None):
+    query = {}
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    # Filter by month and year if provided
+    if month and year:
+        query['date'] = {'$regex': f'^{year}-{month.zfill(2)}'}
+    elif year:
+        query['date'] = {'$regex': f'^{year}'}
     
-    return status_checks
+    transactions = await db.transactions.find(query, {"_id": 0}).sort("date", -1).to_list(1000)
+    
+    for trans in transactions:
+        if isinstance(trans.get('created_at'), str):
+            trans['created_at'] = datetime.fromisoformat(trans['created_at'])
+    
+    return transactions
+
+@api_router.delete("/transactions/{transaction_id}")
+async def delete_transaction(transaction_id: str):
+    result = await db.transactions.delete_one({"id": transaction_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    return {"message": "Transaction deleted"}
+
+@api_router.get("/summary", response_model=MonthlySummary)
+async def get_summary(month: Optional[str] = None, year: Optional[str] = None):
+    query = {}
+    
+    if month and year:
+        query['date'] = {'$regex': f'^{year}-{month.zfill(2)}'}
+    elif year:
+        query['date'] = {'$regex': f'^{year}'}
+    
+    transactions = await db.transactions.find(query, {"_id": 0}).to_list(10000)
+    
+    total_income = sum(t['amount'] for t in transactions if t['type'] == 'income')
+    total_expense = sum(t['amount'] for t in transactions if t['type'] == 'expense')
+    
+    return MonthlySummary(
+        total_income=total_income,
+        total_expense=total_expense,
+        net_balance=total_income - total_expense,
+        transaction_count=len(transactions)
+    )
+
+@api_router.get("/category-breakdown", response_model=List[CategoryBreakdown])
+async def get_category_breakdown(month: Optional[str] = None, year: Optional[str] = None):
+    query = {}
+    
+    if month and year:
+        query['date'] = {'$regex': f'^{year}-{month.zfill(2)}'}
+    elif year:
+        query['date'] = {'$regex': f'^{year}'}
+    
+    transactions = await db.transactions.find(query, {"_id": 0}).to_list(10000)
+    
+    # Group by category
+    breakdown = {}
+    for trans in transactions:
+        cat = trans['category']
+        trans_type = trans['type']
+        key = f"{cat}_{trans_type}"
+        
+        if key not in breakdown:
+            breakdown[key] = {
+                'category': cat,
+                'total': 0,
+                'count': 0,
+                'type': trans_type
+            }
+        
+        breakdown[key]['total'] += trans['amount']
+        breakdown[key]['count'] += 1
+    
+    return list(breakdown.values())
+
+@api_router.get("/export-csv")
+async def export_csv(month: Optional[str] = None, year: Optional[str] = None):
+    query = {}
+    
+    if month and year:
+        query['date'] = {'$regex': f'^{year}-{month.zfill(2)}'}
+    elif year:
+        query['date'] = {'$regex': f'^{year}'}
+    
+    transactions = await db.transactions.find(query, {"_id": 0}).sort("date", -1).to_list(10000)
+    
+    # Create CSV
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=['date', 'type', 'category', 'amount', 'description'])
+    writer.writeheader()
+    
+    for trans in transactions:
+        writer.writerow({
+            'date': trans['date'],
+            'type': trans['type'],
+            'category': trans['category'],
+            'amount': trans['amount'],
+            'description': trans.get('description', '')
+        })
+    
+    output.seek(0)
+    
+    return StreamingResponse(
+        iter([output.getvalue()]),
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=transactions.csv"}
+    )
 
 # Include the router in the main app
 app.include_router(api_router)

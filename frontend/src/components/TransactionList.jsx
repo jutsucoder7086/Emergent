@@ -1,0 +1,82 @@
+import { Button } from "@/components/ui/button";
+import { Trash2, TrendingUp, TrendingDown } from "lucide-react";
+import { format } from "date-fns";
+
+export default function TransactionList({ transactions, onDelete }) {
+  const formatCurrency = (amount) => {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      minimumFractionDigits: 0,
+    }).format(amount);
+  };
+
+  return (
+    <div className="bg-[#18181b] rounded-xl border border-[#27272a] p-6" data-testid="transaction-list">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">Recent Transactions</h2>
+          <p className="text-xs text-muted-foreground uppercase tracking-wider mt-1">
+            {transactions.length} Total
+          </p>
+        </div>
+      </div>
+
+      {transactions.length === 0 ? (
+        <div className="text-center py-12 text-muted-foreground">
+          <p>No transactions found</p>
+          <p className="text-sm mt-2">Add your first transaction to get started</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {transactions.map((trans) => (
+            <div
+              key={trans.id}
+              className="flex items-center justify-between p-4 rounded-lg bg-[#27272a]/30 border border-white/5 hover:border-white/10 transition-colors"
+              data-testid={`transaction-item-${trans.id}`}
+            >
+              <div className="flex items-center gap-4 flex-1">
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                  trans.type === 'income' ? 'bg-[#10b981]/10' : 'bg-[#f43f5e]/10'
+                }`}>
+                  {trans.type === 'income' ? (
+                    <TrendingUp className="w-5 h-5 text-[#10b981]" />
+                  ) : (
+                    <TrendingDown className="w-5 h-5 text-[#f43f5e]" />
+                  )}
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-semibold">{trans.category}</h3>
+                    <span className="text-xs text-muted-foreground">
+                      {format(new Date(trans.date), 'MMM dd, yyyy')}
+                    </span>
+                  </div>
+                  {trans.description && (
+                    <p className="text-sm text-muted-foreground mt-1">{trans.description}</p>
+                  )}
+                </div>
+              </div>
+              <div className="flex items-center gap-4">
+                <span className={`font-mono font-bold text-lg ${
+                  trans.type === 'income' ? 'text-[#10b981]' : 'text-[#f43f5e]'
+                }`}>
+                  {trans.type === 'income' ? '+' : '-'}{formatCurrency(trans.amount)}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => onDelete(trans.id)}
+                  className="hover:bg-[#f43f5e]/10 hover:text-[#f43f5e]"
+                  data-testid={`delete-transaction-${trans.id}`}
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
