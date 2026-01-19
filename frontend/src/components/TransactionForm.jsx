@@ -72,7 +72,7 @@ export default function TransactionForm({ open, onClose, onSuccess }) {
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="bg-[#18181b] border-[#27272a] text-[#fafafa] max-h-[90vh] overflow-y-auto" data-testid="transaction-form-dialog">
+      <DialogContent className="bg-[#18181b] border-[#27272a] text-[#fafafa] max-h-[90vh] overflow-y-auto scrollbar-hide" data-testid="transaction-form-dialog">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold tracking-tight">Add Transaction</DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">
