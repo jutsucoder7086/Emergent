@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Plus, Download, Wallet, LogOut, FileText, FileSpreadsheet, FileDown, UserCircle } from "lucide-react";
+import { Plus, Download, Wallet, LogOut, FileText, FileSpreadsheet, FileDown, UserCircle, Sun, Moon } from "lucide-react";
 import TransactionForm from "@/components/TransactionForm";
 import TransactionList from "@/components/TransactionList";
 import SummaryCards from "@/components/SummaryCards";
