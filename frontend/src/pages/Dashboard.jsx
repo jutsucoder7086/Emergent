@@ -390,6 +390,7 @@ export default function Dashboard() {
         open={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
         onProfileUpdate={handleProfileUpdate}
+        initialProfileData={fullProfileData}
       />
     </div>
   );
