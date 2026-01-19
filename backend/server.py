@@ -52,6 +52,7 @@ class User(BaseModel):
     name: str
     hashed_password: str
     gender: Optional[Literal["male", "female", "other"]] = "male"
+    profile_picture: Optional[str] = None  # Base64 encoded image or URL
     dob: Optional[str] = None
     occupation: Optional[str] = None
     phone: Optional[str] = None
@@ -75,6 +76,7 @@ class UserProfileUpdate(BaseModel):
     occupation: Optional[str] = None
     phone: Optional[str] = None
     address: Optional[str] = None
+    profile_picture: Optional[str] = None
 
 class Token(BaseModel):
     access_token: str
