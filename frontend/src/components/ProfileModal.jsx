@@ -130,17 +130,6 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="bg-[#18181b] border-[#27272a] text-[#fafafa] max-w-2xl max-h-[90vh] overflow-y-auto scrollbar-hide" data-testid="profile-modal">
         <div className="relative">
-          {/* Close Button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={handleClose}
-            className="absolute right-0 top-0 hover:bg-white/5"
-            data-testid="close-profile-button"
-          >
-            <X className="w-5 h-5" />
-          </Button>
-
           {/* Profile Header - View Mode */}
           {!isEditing ? (
             <div className="flex flex-col items-center pt-4 pb-6">
