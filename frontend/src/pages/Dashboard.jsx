@@ -64,7 +64,13 @@ export default function Dashboard() {
   const handleTransactionAdded = () => {
     fetchData();
     setIsFormOpen(false);
-    toast.success("Transaction added successfully!");
+    setEditingTransaction(null);
+    toast.success(editingTransaction ? "Transaction updated successfully!" : "Transaction added successfully!");
+  };
+
+  const handleEditTransaction = (transaction) => {
+    setEditingTransaction(transaction);
+    setIsFormOpen(true);
   };
 
   const handleDeleteTransaction = async (id) => {
@@ -76,6 +82,11 @@ export default function Dashboard() {
       console.error("Error deleting transaction:", error);
       toast.error("Failed to delete transaction");
     }
+  };
+
+  const handleCloseForm = () => {
+    setIsFormOpen(false);
+    setEditingTransaction(null);
   };
 
   const handleExportCSV = async () => {
