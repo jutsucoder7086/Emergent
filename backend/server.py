@@ -199,6 +199,7 @@ async def get_me(current_user: dict = Depends(get_current_user)):
         "id": current_user['id'],
         "email": current_user['email'],
         "name": current_user['name'],
+        "gender": current_user.get('gender', 'male'),
         "dob": current_user.get('dob'),
         "occupation": current_user.get('occupation'),
         "phone": current_user.get('phone'),
