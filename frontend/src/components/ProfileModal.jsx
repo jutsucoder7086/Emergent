@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Edit2, Save, User, Mail, Briefcase, Phone, MapPin, Calendar, Camera } from "lucide-react";
 import { toast } from "sonner";
+import ImageCropModal from "./ImageCropModal";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
