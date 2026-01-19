@@ -99,15 +99,20 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
         return;
       }
 
-      // Convert to base64
+      // Convert to base64 and open crop modal
       const reader = new FileReader();
       reader.onloadend = () => {
-        setProfileData({ ...profileData, profile_picture: reader.result });
-        // Auto-save profile picture
-        saveProfilePicture(reader.result);
+        setSelectedImage(reader.result);
+        setIsCropModalOpen(true);
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleCropComplete = async (croppedImage) => {
+    setProfileData({ ...profileData, profile_picture: croppedImage });
+    // Auto-save profile picture
+    await saveProfilePicture(croppedImage);
   };
 
   const saveProfilePicture = async (imageData) => {
