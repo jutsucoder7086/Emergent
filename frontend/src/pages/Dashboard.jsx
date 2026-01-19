@@ -261,22 +261,28 @@ export default function Dashboard() {
               Add Transaction
             </Button>
             <Button
-              variant="outline"
+              variant="ghost"
+              size="icon"
               onClick={() => setIsProfileOpen(true)}
-              className="border-white/10 hover:bg-white/5"
+              className="hover:bg-white/5 relative"
               data-testid="profile-button"
             >
-              <UserCircle className="w-4 h-4 mr-2" />
-              Profile
+              <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-[#10b981]">
+                <img
+                  src={PROFILE_IMAGES[userGender]}
+                  alt="Profile"
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </Button>
             <Button
-              variant="outline"
+              variant="ghost"
+              size="icon"
               onClick={handleLogout}
-              className="border-white/10 hover:bg-white/5"
+              className="hover:bg-white/5 hover:text-[#f43f5e]"
               data-testid="logout-button"
             >
-              <LogOut className="w-4 h-4 mr-2" />
-              Logout
+              <LogOut className="w-5 h-5" />
             </Button>
           </div>
         </div>
