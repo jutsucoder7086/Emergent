@@ -51,6 +51,10 @@ class User(BaseModel):
     email: EmailStr
     name: str
     hashed_password: str
+    dob: Optional[str] = None
+    occupation: Optional[str] = None
+    phone: Optional[str] = None
+    address: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class UserRegister(BaseModel):
@@ -61,6 +65,13 @@ class UserRegister(BaseModel):
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
+
+class UserProfileUpdate(BaseModel):
+    name: Optional[str] = None
+    dob: Optional[str] = None
+    occupation: Optional[str] = None
+    phone: Optional[str] = None
+    address: Optional[str] = None
 
 class Token(BaseModel):
     access_token: str
