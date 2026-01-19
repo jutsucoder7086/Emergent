@@ -69,10 +69,18 @@ export default function TransactionForm({ open, onClose, onSuccess, transaction 
 
     setIsSubmitting(true);
     try {
-      await axios.post(`${API}/transactions`, {
+      const payload = {
         ...formData,
         amount: parseFloat(formData.amount),
-      });
+      };
+
+      if (transaction) {
+        // Update existing transaction
+        await axios.put(`${API}/transactions/${transaction.id}`, payload);
+      } else {
+        // Create new transaction
+        await axios.post(`${API}/transactions`, payload);
+      }
       
       setFormData({
         type: "expense",
@@ -84,8 +92,8 @@ export default function TransactionForm({ open, onClose, onSuccess, transaction 
       
       onSuccess();
     } catch (error) {
-      console.error("Error creating transaction:", error);
-      toast.error("Failed to add transaction");
+      console.error("Error saving transaction:", error);
+      toast.error("Failed to save transaction");
     } finally {
       setIsSubmitting(false);
     }
