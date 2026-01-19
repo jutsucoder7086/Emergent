@@ -76,7 +76,7 @@ export default function MonthlyBarChart({ transactions, selectedMonth, selectedY
             <Tooltip content={<CustomTooltip />} />
             <Legend
               wrapperStyle={{ paddingTop: '20px' }}
-              formatter={(value) => <span className="text-sm capitalize text-[#fafafa]">{value}</span>}
+              formatter={(value) => <span className="text-sm capitalize text-foreground">{value}</span>}
             />
             <Bar dataKey="income" fill="#10b981" radius={[8, 8, 0, 0]} />
             <Bar dataKey="expense" fill="#f43f5e" radius={[8, 8, 0, 0]} />
