@@ -192,7 +192,42 @@ async def login(user_data: UserLogin):
 
 @api_router.get("/auth/me")
 async def get_me(current_user: dict = Depends(get_current_user)):
-    return {"id": current_user['id'], "email": current_user['email'], "name": current_user['name']}
+    return {
+        "id": current_user['id'],
+        "email": current_user['email'],
+        "name": current_user['name'],
+        "dob": current_user.get('dob'),
+        "occupation": current_user.get('occupation'),
+        "phone": current_user.get('phone'),
+        "address": current_user.get('address')
+    }
+
+@api_router.put("/auth/profile")
+async def update_profile(profile_data: UserProfileUpdate, current_user: dict = Depends(get_current_user)):
+    # Prepare update data (only include fields that are provided)
+    update_fields = {k: v for k, v in profile_data.model_dump().items() if v is not None}
+    
+    if not update_fields:
+        raise HTTPException(status_code=400, detail="No fields to update")
+    
+    # Update user in database
+    await db.users.update_one(
+        {"id": current_user['id']},
+        {"$set": update_fields}
+    )
+    
+    # Get updated user
+    updated_user = await db.users.find_one({"id": current_user['id']}, {"_id": 0})
+    
+    return {
+        "id": updated_user['id'],
+        "email": updated_user['email'],
+        "name": updated_user['name'],
+        "dob": updated_user.get('dob'),
+        "occupation": updated_user.get('occupation'),
+        "phone": updated_user.get('phone'),
+        "address": updated_user.get('address')
+    }
 
 # Transaction Routes (Protected)
 @api_router.post("/transactions", response_model=Transaction)
