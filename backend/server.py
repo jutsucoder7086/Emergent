@@ -373,19 +373,24 @@ async def export_excel(
         cell.font = header_font
         cell.alignment = Alignment(horizontal='center', vertical='center')
     
+    # Color definitions
+    income_font = Font(color="10b981", bold=True)
+    expense_font = Font(color="f43f5e", bold=True)
+    
     # Add data
     for row_idx, trans in enumerate(transactions, 2):
         ws.cell(row=row_idx, column=1, value=trans['date'])
         ws.cell(row=row_idx, column=2, value=trans['type'].capitalize())
         ws.cell(row=row_idx, column=3, value=trans['category'])
-        ws.cell(row=row_idx, column=4, value=trans['amount'])
-        ws.cell(row=row_idx, column=5, value=trans.get('description', ''))
         
-        # Color code by type
+        # Amount cell with color based on type
+        amount_cell = ws.cell(row=row_idx, column=4, value=trans['amount'])
         if trans['type'] == 'income':
-            ws.cell(row=row_idx, column=2).font = Font(color="10b981")
+            amount_cell.font = income_font
         else:
-            ws.cell(row=row_idx, column=2).font = Font(color="f43f5e")
+            amount_cell.font = expense_font
+        
+        ws.cell(row=row_idx, column=5, value=trans.get('description', ''))
     
     # Adjust column widths
     ws.column_dimensions['A'].width = 12
