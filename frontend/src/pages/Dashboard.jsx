@@ -34,6 +34,7 @@ const createAxiosInstance = () => {
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const { theme, toggleTheme } = useTheme();
   const [transactions, setTransactions] = useState([]);
   const [summary, setSummary] = useState(null);
   const [categoryBreakdown, setCategoryBreakdown] = useState([]);
