@@ -66,6 +66,15 @@ export default function TransactionList({ transactions, onDelete, onEdit }) {
                 <Button
                   variant="ghost"
                   size="icon"
+                  onClick={() => onEdit(trans)}
+                  className="hover:bg-[#10b981]/10 hover:text-[#10b981]"
+                  data-testid={`edit-transaction-${trans.id}`}
+                >
+                  <Edit className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => onDelete(trans.id)}
                   className="hover:bg-[#f43f5e]/10 hover:text-[#f43f5e]"
                   data-testid={`delete-transaction-${trans.id}`}
