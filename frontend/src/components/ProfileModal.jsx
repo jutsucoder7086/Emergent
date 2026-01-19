@@ -395,6 +395,14 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
           )}
         </div>
       </DialogContent>
+
+      {/* Image Crop Modal */}
+      <ImageCropModal
+        open={isCropModalOpen}
+        image={selectedImage}
+        onClose={() => setIsCropModalOpen(false)}
+        onCropComplete={handleCropComplete}
+      />
     </Dialog>
   );
 }
