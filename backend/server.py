@@ -450,12 +450,12 @@ async def export_pdf(
     elements.append(Paragraph(f"Finance Tracker - {current_user['name']}", title_style))
     elements.append(Spacer(1, 20))
     
-    # Summary section
+    # Summary section with colored amounts
     summary_data = [
         ['Summary', '', ''],
-        ['Total Income', f'₹{total_income:,.2f}', ''],
-        ['Total Expense', f'₹{total_expense:,.2f}', ''],
-        ['Net Balance', f'₹{net_balance:,.2f}', ''],
+        ['Total Income', Paragraph(f'<font color="#10b981">₹{total_income:,.2f}</font>', styles['Normal']), ''],
+        ['Total Expense', Paragraph(f'<font color="#f43f5e">₹{total_expense:,.2f}</font>', styles['Normal']), ''],
+        ['Net Balance', Paragraph(f'<font color="{"#10b981" if net_balance >= 0 else "#f43f5e"}">₹{net_balance:,.2f}</font>', styles['Normal']), ''],
     ]
     
     summary_table = Table(summary_data, colWidths=[2*inch, 2*inch, 2*inch])
@@ -468,20 +468,25 @@ async def export_pdf(
         ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
         ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
         ('GRID', (0, 0), (-1, -1), 1, colors.black),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
     ]))
     
     elements.append(summary_table)
     elements.append(Spacer(1, 30))
     
-    # Transactions table
+    # Transactions table with colored amounts
     table_data = [['Date', 'Type', 'Category', 'Amount (₹)', 'Description']]
     
     for trans in transactions:
+        # Color the amount based on transaction type
+        amount_color = '#10b981' if trans['type'] == 'income' else '#f43f5e'
+        amount_text = Paragraph(f'<font color="{amount_color}"><b>₹{trans["amount"]:,.2f}</b></font>', styles['Normal'])
+        
         table_data.append([
             trans['date'],
             trans['type'].capitalize(),
             trans['category'],
-            f"₹{trans['amount']:,.2f}",
+            amount_text,
             trans.get('description', '')[:30]  # Truncate long descriptions
         ])
     
@@ -497,6 +502,7 @@ async def export_pdf(
         ('BACKGROUND', (0, 1), (-1, -1), colors.white),
         ('GRID', (0, 0), (-1, -1), 1, colors.grey),
         ('FONTSIZE', (0, 1), (-1, -1), 8),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
     ]))
     
     elements.append(trans_table)
