@@ -37,10 +37,9 @@ const PROFILE_IMAGES = {
   other: "https://images.unsplash.com/photo-1736939615657-590b2dce72cc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2MzR8MHwxfHNlYXJjaHwxfHxhbmltZSUyMG1hbGUlMjBwcm9maWxlJTIwcGljdHVyZSUyMHByb2Zlc3Npb25hbHxlbnwwfHx8fDE3Njg4MjkzNTZ8MA&ixlib=rb-4.1.0&q=85"
 };
 
-export default function ProfileModal({ open, onClose, onProfileUpdate }) {
+export default function ProfileModal({ open, onClose, onProfileUpdate, initialProfileData }) {
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
   const [isCropModalOpen, setIsCropModalOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
   const fileInputRef = useRef(null);
@@ -56,33 +55,20 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
   });
 
   useEffect(() => {
-    if (open) {
-      fetchProfile();
-    }
-  }, [open]);
-
-  const fetchProfile = async () => {
-    setIsLoading(true);
-    try {
-      const api = createAxiosInstance();
-      const response = await api.get(`${API}/auth/me`);
+    if (open && initialProfileData) {
+      // Use initial data passed from parent instead of fetching
       setProfileData({
-        name: response.data.name || "",
-        email: response.data.email || "",
-        gender: response.data.gender || "male",
-        profile_picture: response.data.profile_picture || null,
-        dob: response.data.dob || "",
-        occupation: response.data.occupation || "",
-        phone: response.data.phone || "",
-        address: response.data.address || "",
+        name: initialProfileData.name || "",
+        email: initialProfileData.email || "",
+        gender: initialProfileData.gender || "male",
+        profile_picture: initialProfileData.profile_picture || null,
+        dob: initialProfileData.dob || "",
+        occupation: initialProfileData.occupation || "",
+        phone: initialProfileData.phone || "",
+        address: initialProfileData.address || "",
       });
-    } catch (error) {
-      console.error("Error fetching profile:", error);
-      toast.error("Failed to load profile");
-    } finally {
-      setIsLoading(false);
     }
-  };
+  }, [open, initialProfileData]);
 
   const handleProfilePictureChange = (e) => {
     const file = e.target.files[0];
