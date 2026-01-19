@@ -224,17 +224,17 @@ export default function Dashboard() {
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
-                  className="border-white/10 hover:bg-white/5"
+                  className="border-border hover:bg-accent"
                   data-testid="export-button"
                 >
                   <Download className="w-4 h-4 mr-2" />
                   Export
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-[#18181b] border-[#27272a]">
+              <DropdownMenuContent className="bg-popover border-border">
                 <DropdownMenuItem 
                   onClick={() => handleExport('csv')}
-                  className="hover:bg-white/5 cursor-pointer"
+                  className="hover:bg-accent cursor-pointer"
                   data-testid="export-csv"
                 >
                   <FileText className="w-4 h-4 mr-2" />
@@ -242,7 +242,7 @@ export default function Dashboard() {
                 </DropdownMenuItem>
                 <DropdownMenuItem 
                   onClick={() => handleExport('excel')}
-                  className="hover:bg-white/5 cursor-pointer"
+                  className="hover:bg-accent cursor-pointer"
                   data-testid="export-excel"
                 >
                   <FileSpreadsheet className="w-4 h-4 mr-2" />
@@ -250,7 +250,7 @@ export default function Dashboard() {
                 </DropdownMenuItem>
                 <DropdownMenuItem 
                   onClick={() => handleExport('pdf')}
-                  className="hover:bg-white/5 cursor-pointer"
+                  className="hover:bg-accent cursor-pointer"
                   data-testid="export-pdf"
                 >
                   <FileDown className="w-4 h-4 mr-2" />
@@ -267,13 +267,28 @@ export default function Dashboard() {
               Add Transaction
             </Button>
             
+            {/* Theme Toggle Button */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggleTheme}
+              className="hover:bg-accent"
+              data-testid="theme-toggle-button"
+            >
+              {theme === "dark" ? (
+                <Sun className="w-5 h-5 text-yellow-500" />
+              ) : (
+                <Moon className="w-5 h-5 text-blue-500" />
+              )}
+            </Button>
+            
             {/* Profile Dropdown Menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="hover:bg-white/5 relative"
+                  className="hover:bg-accent relative"
                   data-testid="profile-menu-button"
                 >
                   <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-[#10b981]">
@@ -285,10 +300,10 @@ export default function Dashboard() {
                   </div>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-[#18181b] border-[#27272a] text-[#fafafa]" align="end">
+              <DropdownMenuContent className="bg-popover border-border text-foreground" align="end">
                 <DropdownMenuItem 
                   onClick={() => setIsProfileOpen(true)}
-                  className="hover:bg-white/5 cursor-pointer text-[#fafafa]"
+                  className="hover:bg-accent cursor-pointer text-foreground"
                   data-testid="my-profile-menu-item"
                 >
                   <UserCircle className="w-4 h-4 mr-2" />
@@ -296,7 +311,7 @@ export default function Dashboard() {
                 </DropdownMenuItem>
                 <DropdownMenuItem 
                   onClick={handleLogout}
-                  className="hover:bg-[#f43f5e]/10 hover:text-[#f43f5e] cursor-pointer text-[#fafafa]"
+                  className="hover:bg-[#f43f5e]/10 hover:text-[#f43f5e] cursor-pointer text-foreground"
                   data-testid="logout-menu-item"
                 >
                   <LogOut className="w-4 h-4 mr-2" />
