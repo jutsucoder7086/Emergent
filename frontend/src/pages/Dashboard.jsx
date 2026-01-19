@@ -279,10 +279,10 @@ export default function Dashboard() {
                   </div>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-[#18181b] border-[#27272a]" align="end">
+              <DropdownMenuContent className="bg-[#18181b] border-[#27272a] text-[#fafafa]" align="end">
                 <DropdownMenuItem 
                   onClick={() => setIsProfileOpen(true)}
-                  className="hover:bg-white/5 cursor-pointer"
+                  className="hover:bg-white/5 cursor-pointer text-[#fafafa]"
                   data-testid="my-profile-menu-item"
                 >
                   <UserCircle className="w-4 h-4 mr-2" />
@@ -290,7 +290,7 @@ export default function Dashboard() {
                 </DropdownMenuItem>
                 <DropdownMenuItem 
                   onClick={handleLogout}
-                  className="hover:bg-white/5 hover:text-[#f43f5e] cursor-pointer"
+                  className="hover:bg-[#f43f5e]/10 hover:text-[#f43f5e] cursor-pointer text-[#fafafa]"
                   data-testid="logout-menu-item"
                 >
                   <LogOut className="w-4 h-4 mr-2" />
