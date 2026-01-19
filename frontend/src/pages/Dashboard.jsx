@@ -274,7 +274,7 @@ export default function Dashboard() {
                 >
                   <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-[#10b981]">
                     <img
-                      src={PROFILE_IMAGES[userGender]}
+                      src={userProfilePicture || PROFILE_IMAGES[userGender]}
                       alt="Profile"
                       className="w-full h-full object-cover"
                     />
