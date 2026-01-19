@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { Button } from "@/components/ui/button";
-import { Plus, Download, TrendingUp, TrendingDown, Wallet } from "lucide-react";
+import { Plus, Download, Wallet, LogOut } from "lucide-react";
 import TransactionForm from "@/components/TransactionForm";
 import TransactionList from "@/components/TransactionList";
 import SummaryCards from "@/components/SummaryCards";
@@ -13,7 +14,18 @@ import { toast } from "sonner";
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+// Create axios instance with auth header
+const createAxiosInstance = () => {
+  const token = localStorage.getItem("token");
+  return axios.create({
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+};
+
 export default function Dashboard() {
+  const navigate = useNavigate();
   const [transactions, setTransactions] = useState([]);
   const [summary, setSummary] = useState(null);
   const [categoryBreakdown, setCategoryBreakdown] = useState([]);
@@ -22,8 +34,14 @@ export default function Dashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedMonth, setSelectedMonth] = useState("");
   const [selectedYear, setSelectedYear] = useState("");
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
+    const userData = localStorage.getItem("user");
+    if (userData) {
+      setUser(JSON.parse(userData));
+    }
+    
     const now = new Date();
     setSelectedMonth((now.getMonth() + 1).toString());
     setSelectedYear(now.getFullYear().toString());
