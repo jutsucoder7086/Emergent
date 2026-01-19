@@ -184,15 +184,44 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              onClick={handleExportCSV}
-              className="border-white/10 hover:bg-white/5"
-              data-testid="export-csv-button"
-            >
-              <Download className="w-4 h-4 mr-2" />
-              Export CSV
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="border-white/10 hover:bg-white/5"
+                  data-testid="export-button"
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Export
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="bg-[#18181b] border-[#27272a]">
+                <DropdownMenuItem 
+                  onClick={() => handleExport('csv')}
+                  className="hover:bg-white/5 cursor-pointer"
+                  data-testid="export-csv"
+                >
+                  <FileText className="w-4 h-4 mr-2" />
+                  Export as CSV
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  onClick={() => handleExport('excel')}
+                  className="hover:bg-white/5 cursor-pointer"
+                  data-testid="export-excel"
+                >
+                  <FileSpreadsheet className="w-4 h-4 mr-2" />
+                  Export as Excel
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  onClick={() => handleExport('pdf')}
+                  className="hover:bg-white/5 cursor-pointer"
+                  data-testid="export-pdf"
+                >
+                  <FileDown className="w-4 h-4 mr-2" />
+                  Export as PDF
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Button
               onClick={() => setIsFormOpen(true)}
               className="bg-[#10b981] hover:bg-[#059669] text-white shadow-[0_0_15px_rgba(16,185,129,0.3)] active:scale-95 transition-all"
