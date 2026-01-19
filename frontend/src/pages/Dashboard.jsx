@@ -121,7 +121,7 @@ export default function Dashboard() {
     if (userData) {
       setUser(JSON.parse(userData));
     }
-    fetchUserGender();
+    fetchUserProfile();
   };
 
   const handleTransactionAdded = () => {
