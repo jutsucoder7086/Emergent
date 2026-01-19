@@ -143,10 +143,10 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
 
           {/* Profile Header - View Mode */}
           {!isEditing ? (
-            <div className="flex flex-col items-center pt-6 pb-8">
+            <div className="flex flex-col items-center pt-4 pb-6">
               {/* Profile Picture */}
-              <div className="relative mb-6">
-                <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-[#10b981] shadow-[0_0_30px_rgba(16,185,129,0.3)]">
+              <div className="relative mb-4">
+                <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-[#10b981] shadow-[0_0_30px_rgba(16,185,129,0.3)]">
                   <img
                     src={PROFILE_IMAGES[profileData.gender]}
                     alt="Profile"
@@ -156,56 +156,53 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
               </div>
 
               {/* Name and Email */}
-              <h2 className="text-3xl font-bold tracking-tight mb-2">{profileData.name}</h2>
-              <p className="text-muted-foreground mb-6">{profileData.email}</p>
+              <h2 className="text-2xl font-bold tracking-tight mb-1">{profileData.name}</h2>
+              <p className="text-sm text-muted-foreground mb-6">{profileData.email}</p>
 
-              {/* Details Grid */}
-              <div className="w-full space-y-4 px-8">
-                {profileData.occupation && (
-                  <div className="flex items-center gap-3 p-4 bg-[#27272a]/30 rounded-lg">
-                    <Briefcase className="w-5 h-5 text-[#10b981]" />
-                    <div>
-                      <p className="text-xs text-muted-foreground uppercase tracking-wider">Occupation</p>
-                      <p className="text-base">{profileData.occupation}</p>
-                    </div>
+              {/* Details in Two Columns */}
+              <div className="w-full grid grid-cols-2 gap-x-8 gap-y-3 px-8">
+                {/* Left Column */}
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Gender</p>
+                    <p className="text-sm text-[#fafafa] capitalize">{profileData.gender}</p>
                   </div>
-                )}
+                  
+                  <div>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Date of Birth</p>
+                    <p className="text-sm text-[#fafafa]">
+                      {profileData.dob 
+                        ? new Date(profileData.dob).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+                        : 'Not provided'}
+                    </p>
+                  </div>
+                  
+                  <div>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Phone</p>
+                    <p className="text-sm text-[#fafafa]">{profileData.phone || 'Not provided'}</p>
+                  </div>
+                </div>
 
-                {profileData.dob && (
-                  <div className="flex items-center gap-3 p-4 bg-[#27272a]/30 rounded-lg">
-                    <Calendar className="w-5 h-5 text-[#10b981]" />
-                    <div>
-                      <p className="text-xs text-muted-foreground uppercase tracking-wider">Date of Birth</p>
-                      <p className="text-base">{new Date(profileData.dob).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
-                    </div>
+                {/* Right Column */}
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Occupation</p>
+                    <p className="text-sm text-[#fafafa]">{profileData.occupation || 'Not provided'}</p>
                   </div>
-                )}
-
-                {profileData.phone && (
-                  <div className="flex items-center gap-3 p-4 bg-[#27272a]/30 rounded-lg">
-                    <Phone className="w-5 h-5 text-[#10b981]" />
-                    <div>
-                      <p className="text-xs text-muted-foreground uppercase tracking-wider">Phone</p>
-                      <p className="text-base">{profileData.phone}</p>
-                    </div>
+                  
+                  <div>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Address</p>
+                    <p className="text-sm text-[#fafafa] leading-relaxed">
+                      {profileData.address || 'Not provided'}
+                    </p>
                   </div>
-                )}
-
-                {profileData.address && (
-                  <div className="flex items-center gap-3 p-4 bg-[#27272a]/30 rounded-lg">
-                    <MapPin className="w-5 h-5 text-[#10b981]" />
-                    <div>
-                      <p className="text-xs text-muted-foreground uppercase tracking-wider">Address</p>
-                      <p className="text-base">{profileData.address}</p>
-                    </div>
-                  </div>
-                )}
+                </div>
               </div>
 
               {/* Edit Button */}
               <Button
                 onClick={() => setIsEditing(true)}
-                className="mt-8 bg-[#10b981] hover:bg-[#059669] text-white shadow-[0_0_15px_rgba(16,185,129,0.3)] active:scale-95 transition-all"
+                className="mt-6 bg-[#10b981] hover:bg-[#059669] text-white shadow-[0_0_15px_rgba(16,185,129,0.3)] active:scale-95 transition-all"
                 data-testid="edit-profile-button"
               >
                 <Edit2 className="w-4 h-4 mr-2" />
