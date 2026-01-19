@@ -325,11 +325,14 @@ async def export_csv(
     writer.writeheader()
     
     for trans in transactions:
+        # Add +/- prefix to amount based on type
+        amount_str = f"+{trans['amount']}" if trans['type'] == 'income' else f"-{trans['amount']}"
+        
         writer.writerow({
             'date': trans['date'],
             'type': trans['type'],
             'category': trans['category'],
-            'amount': trans['amount'],
+            'amount': amount_str,
             'description': trans.get('description', '')
         })
     
