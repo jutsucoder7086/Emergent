@@ -341,6 +341,171 @@ async def export_csv(
         headers={"Content-Disposition": "attachment; filename=transactions.csv"}
     )
 
+@api_router.get("/export-excel")
+async def export_excel(
+    month: Optional[str] = None,
+    year: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    query = {"user_id": current_user['id']}
+    
+    if month and year:
+        query['date'] = {'$regex': f'^{year}-{month.zfill(2)}'}
+    elif year:
+        query['date'] = {'$regex': f'^{year}'}
+    
+    transactions = await db.transactions.find(query, {"_id": 0}).sort("date", -1).to_list(10000)
+    
+    # Create Excel workbook
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Transactions"
+    
+    # Header styling
+    header_fill = PatternFill(start_color="10b981", end_color="10b981", fill_type="solid")
+    header_font = Font(bold=True, color="FFFFFF")
+    
+    # Add headers
+    headers = ['Date', 'Type', 'Category', 'Amount (₹)', 'Description']
+    for col, header in enumerate(headers, 1):
+        cell = ws.cell(row=1, column=col, value=header)
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.alignment = Alignment(horizontal='center', vertical='center')
+    
+    # Add data
+    for row_idx, trans in enumerate(transactions, 2):
+        ws.cell(row=row_idx, column=1, value=trans['date'])
+        ws.cell(row=row_idx, column=2, value=trans['type'].capitalize())
+        ws.cell(row=row_idx, column=3, value=trans['category'])
+        ws.cell(row=row_idx, column=4, value=trans['amount'])
+        ws.cell(row=row_idx, column=5, value=trans.get('description', ''))
+        
+        # Color code by type
+        if trans['type'] == 'income':
+            ws.cell(row=row_idx, column=2).font = Font(color="10b981")
+        else:
+            ws.cell(row=row_idx, column=2).font = Font(color="f43f5e")
+    
+    # Adjust column widths
+    ws.column_dimensions['A'].width = 12
+    ws.column_dimensions['B'].width = 10
+    ws.column_dimensions['C'].width = 15
+    ws.column_dimensions['D'].width = 12
+    ws.column_dimensions['E'].width = 30
+    
+    # Save to bytes
+    output = io.BytesIO()
+    wb.save(output)
+    output.seek(0)
+    
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=transactions.xlsx"}
+    )
+
+@api_router.get("/export-pdf")
+async def export_pdf(
+    month: Optional[str] = None,
+    year: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    query = {"user_id": current_user['id']}
+    
+    if month and year:
+        query['date'] = {'$regex': f'^{year}-{month.zfill(2)}'}
+    elif year:
+        query['date'] = {'$regex': f'^{year}'}
+    
+    transactions = await db.transactions.find(query, {"_id": 0}).sort("date", -1).to_list(10000)
+    
+    # Calculate summary
+    total_income = sum(t['amount'] for t in transactions if t['type'] == 'income')
+    total_expense = sum(t['amount'] for t in transactions if t['type'] == 'expense')
+    net_balance = total_income - total_expense
+    
+    # Create PDF
+    output = io.BytesIO()
+    doc = SimpleDocTemplate(output, pagesize=A4)
+    elements = []
+    
+    # Styles
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle(
+        'CustomTitle',
+        parent=styles['Heading1'],
+        fontSize=24,
+        textColor=colors.HexColor('#10b981'),
+        spaceAfter=30,
+        alignment=1  # Center
+    )
+    
+    # Title
+    elements.append(Paragraph(f"Finance Tracker - {current_user['name']}", title_style))
+    elements.append(Spacer(1, 20))
+    
+    # Summary section
+    summary_data = [
+        ['Summary', '', ''],
+        ['Total Income', f'₹{total_income:,.2f}', ''],
+        ['Total Expense', f'₹{total_expense:,.2f}', ''],
+        ['Net Balance', f'₹{net_balance:,.2f}', ''],
+    ]
+    
+    summary_table = Table(summary_data, colWidths=[2*inch, 2*inch, 2*inch])
+    summary_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#10b981')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 14),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+        ('GRID', (0, 0), (-1, -1), 1, colors.black),
+    ]))
+    
+    elements.append(summary_table)
+    elements.append(Spacer(1, 30))
+    
+    # Transactions table
+    table_data = [['Date', 'Type', 'Category', 'Amount (₹)', 'Description']]
+    
+    for trans in transactions:
+        table_data.append([
+            trans['date'],
+            trans['type'].capitalize(),
+            trans['category'],
+            f"₹{trans['amount']:,.2f}",
+            trans.get('description', '')[:30]  # Truncate long descriptions
+        ])
+    
+    # Create table
+    trans_table = Table(table_data, colWidths=[1*inch, 0.8*inch, 1.2*inch, 1.2*inch, 2.3*inch])
+    trans_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#10b981')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.white),
+        ('GRID', (0, 0), (-1, -1), 1, colors.grey),
+        ('FONTSIZE', (0, 1), (-1, -1), 8),
+    ]))
+    
+    elements.append(trans_table)
+    
+    # Build PDF
+    doc.build(elements)
+    output.seek(0)
+    
+    return StreamingResponse(
+        output,
+        media_type="application/pdf",
+        headers={"Content-Disposition": "attachment; filename=transactions.pdf"}
+    )
+
 # Include the router in the main app
 app.include_router(api_router)
 
