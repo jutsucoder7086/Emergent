@@ -85,6 +85,13 @@ export default function Dashboard() {
     }
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    toast.success("Logged out successfully");
+    navigate("/login");
+  };
+
   const handleTransactionAdded = () => {
     fetchData();
     setIsFormOpen(false);
@@ -99,12 +106,18 @@ export default function Dashboard() {
 
   const handleDeleteTransaction = async (id) => {
     try {
-      await axios.delete(`${API}/transactions/${id}`);
+      const api = createAxiosInstance();
+      await api.delete(`${API}/transactions/${id}`);
       toast.success("Transaction deleted");
       fetchData();
     } catch (error) {
       console.error("Error deleting transaction:", error);
-      toast.error("Failed to delete transaction");
+      if (error.response?.status === 401) {
+        toast.error("Session expired. Please login again.");
+        handleLogout();
+      } else {
+        toast.error("Failed to delete transaction");
+      }
     }
   };
 
@@ -115,7 +128,8 @@ export default function Dashboard() {
 
   const handleExportCSV = async () => {
     try {
-      const response = await axios.get(`${API}/export-csv`, {
+      const api = createAxiosInstance();
+      const response = await api.get(`${API}/export-csv`, {
         params: { month: selectedMonth, year: selectedYear },
         responseType: "blob",
       });
@@ -130,7 +144,12 @@ export default function Dashboard() {
       toast.success("CSV exported successfully!");
     } catch (error) {
       console.error("Error exporting CSV:", error);
-      toast.error("Failed to export CSV");
+      if (error.response?.status === 401) {
+        toast.error("Session expired. Please login again.");
+        handleLogout();
+      } else {
+        toast.error("Failed to export CSV");
+      }
     }
   };
 
