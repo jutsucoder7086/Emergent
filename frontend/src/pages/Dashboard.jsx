@@ -18,6 +18,7 @@ export default function Dashboard() {
   const [summary, setSummary] = useState(null);
   const [categoryBreakdown, setCategoryBreakdown] = useState([]);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingTransaction, setEditingTransaction] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedMonth, setSelectedMonth] = useState("");
   const [selectedYear, setSelectedYear] = useState("");
