@@ -241,7 +241,7 @@ export default function Dashboard() {
             </Button>
             <Button
               variant="outline"
-              onClick={() => navigate("/profile")}
+              onClick={() => setIsProfileOpen(true)}
               className="border-white/10 hover:bg-white/5"
               data-testid="profile-button"
             >
