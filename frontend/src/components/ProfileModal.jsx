@@ -40,10 +40,12 @@ export default function ProfileModal({ open, onClose, onProfileUpdate }) {
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const fileInputRef = useRef(null);
   const [profileData, setProfileData] = useState({
     name: "",
     email: "",
     gender: "male",
+    profile_picture: null,
     dob: "",
     occupation: "",
     phone: "",
