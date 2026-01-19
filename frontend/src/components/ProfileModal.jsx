@@ -151,12 +151,13 @@ export default function ProfileModal({ open, onClose, onProfileUpdate, initialPr
     onClose();
   };
 
-  if (isLoading) {
+  // If no initial data yet, show a simple message
+  if (!initialProfileData) {
     return (
       <Dialog open={open} onOpenChange={handleClose}>
         <DialogContent className="bg-[#18181b] border-[#27272a] text-[#fafafa] max-w-2xl max-h-[90vh] overflow-y-auto scrollbar-hide">
           <div className="flex items-center justify-center py-12">
-            <div className="text-muted-foreground">Loading profile...</div>
+            <div className="text-muted-foreground">Loading...</div>
           </div>
         </DialogContent>
       </Dialog>
