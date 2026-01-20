@@ -288,7 +288,7 @@ export default function Dashboard() {
                 </p>
               </div>
             </div>
-          <div className="flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
