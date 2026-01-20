@@ -389,6 +389,7 @@ export default function Dashboard() {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
+          </div>
         </div>
       </header>
 
