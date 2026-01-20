@@ -50,7 +50,7 @@ export default function Login() {
         {/* Login Card */}
         <div className="bg-card rounded-xl border border-border p-6 sm:p-8">
           <div className="mb-6">
-            <h2 className="text-2xl font-bold tracking-tight text-[#fafafa]">Welcome Back</h2>
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">Welcome Back</h2>
             <p className="text-sm text-muted-foreground mt-1">Sign in to your account to continue</p>
           </div>
 
