@@ -64,7 +64,7 @@ export default function Login() {
                 type="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="bg-[#27272a]/50 border-white/10 focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50"
+                className="bg-muted/50 border-border focus:border-primary focus:ring-1 focus:ring-primary/50"
                 placeholder="demo1@example.com"
                 required
                 data-testid="email-input"
@@ -80,7 +80,7 @@ export default function Login() {
                 type="password"
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                className="bg-[#27272a]/50 border-white/10 focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50"
+                className="bg-muted/50 border-border focus:border-primary focus:ring-1 focus:ring-primary/50"
                 placeholder="Enter your password"
                 required
                 data-testid="password-input"
