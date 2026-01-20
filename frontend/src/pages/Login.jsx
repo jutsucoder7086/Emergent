@@ -37,18 +37,18 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] flex items-center justify-center p-6">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-md">
         {/* Logo */}
-        <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-[#10b981] to-[#059669] flex items-center justify-center">
-            <Wallet className="w-6 h-6 text-white" />
+        <div className="flex items-center justify-center gap-3 mb-6 sm:mb-8">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-gradient-to-br from-[#10b981] to-[#059669] flex items-center justify-center">
+            <Wallet className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-[#fafafa]">Finance Tracker</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Finance Tracker</h1>
         </div>
 
         {/* Login Card */}
-        <div className="bg-[#18181b] rounded-xl border border-[#27272a] p-8">
+        <div className="bg-card rounded-xl border border-border p-6 sm:p-8">
           <div className="mb-6">
             <h2 className="text-2xl font-bold tracking-tight text-[#fafafa]">Welcome Back</h2>
             <p className="text-sm text-muted-foreground mt-1">Sign in to your account to continue</p>
