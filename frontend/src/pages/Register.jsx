@@ -64,7 +64,7 @@ export default function Register() {
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="bg-[#27272a]/50 border-white/10 focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50"
+                className="bg-muted/50 border-border focus:border-primary focus:ring-1 focus:ring-primary/50"
                 placeholder="John Doe"
                 required
                 data-testid="name-input"
@@ -80,7 +80,7 @@ export default function Register() {
                 type="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="bg-[#27272a]/50 border-white/10 focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50"
+                className="bg-muted/50 border-border focus:border-primary focus:ring-1 focus:ring-primary/50"
                 placeholder="you@example.com"
                 required
                 data-testid="email-input"
@@ -96,7 +96,7 @@ export default function Register() {
                 type="password"
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                className="bg-[#27272a]/50 border-white/10 focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50"
+                className="bg-muted/50 border-border focus:border-primary focus:ring-1 focus:ring-primary/50"
                 placeholder="Create a strong password"
                 required
                 minLength={6}
