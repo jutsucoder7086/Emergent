@@ -393,15 +393,15 @@ export default function Dashboard() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-6 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-8">
         {/* Month/Year Selector */}
-        <div className="mb-6 flex gap-4">
-          <div>
+        <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row gap-3 sm:gap-4">
+          <div className="flex-1 sm:flex-none">
             <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">Month</label>
             <select
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="bg-card border border-border rounded-md px-4 py-2 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none"
+              className="w-full sm:w-auto bg-card border border-border rounded-md px-4 py-2 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none"
               data-testid="month-selector"
             >
               {months.map((month, idx) => (
@@ -411,12 +411,12 @@ export default function Dashboard() {
               ))}
             </select>
           </div>
-          <div>
+          <div className="flex-1 sm:flex-none">
             <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">Year</label>
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="bg-card border border-border rounded-md px-4 py-2 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none"
+              className="w-full sm:w-auto bg-card border border-border rounded-md px-4 py-2 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none"
               data-testid="year-selector"
             >
               {[2024, 2025, 2026].map((year) => (
@@ -425,6 +425,45 @@ export default function Dashboard() {
                 </option>
               ))}
             </select>
+          </div>
+          
+          {/* Mobile Export Button */}
+          <div className="lg:hidden sm:ml-auto">
+            <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block opacity-0">Export</label>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="w-full sm:w-auto border-border hover:bg-accent"
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Export
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="bg-popover border-border">
+                <DropdownMenuItem 
+                  onClick={() => handleExport('csv')}
+                  className="hover:bg-accent cursor-pointer"
+                >
+                  <FileText className="w-4 h-4 mr-2" />
+                  Export as CSV
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  onClick={() => handleExport('excel')}
+                  className="hover:bg-accent cursor-pointer"
+                >
+                  <FileSpreadsheet className="w-4 h-4 mr-2" />
+                  Export as Excel
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  onClick={() => handleExport('pdf')}
+                  className="hover:bg-accent cursor-pointer"
+                >
+                  <FileDown className="w-4 h-4 mr-2" />
+                  Export as PDF
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
 
