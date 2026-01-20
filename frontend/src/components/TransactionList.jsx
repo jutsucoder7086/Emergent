@@ -32,11 +32,11 @@ export default function TransactionList({ transactions, onDelete, onEdit }) {
           {transactions.map((trans) => (
             <div
               key={trans.id}
-              className="flex items-center justify-between p-4 rounded-lg bg-muted/30 border border-border hover:border-primary/30 transition-colors"
+              className="flex flex-col sm:flex-row sm:items-center justify-between p-3 sm:p-4 rounded-lg bg-muted/30 border border-border hover:border-primary/30 transition-colors gap-3 sm:gap-0"
               data-testid={`transaction-item-${trans.id}`}
             >
-              <div className="flex items-center gap-4 flex-1">
-                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+              <div className="flex items-center gap-3 sm:gap-4 flex-1">
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
                   trans.type === 'income' ? 'bg-[#10b981]/10' : 'bg-[#f43f5e]/10'
                 }`}>
                   {trans.type === 'income' ? (
@@ -45,42 +45,44 @@ export default function TransactionList({ transactions, onDelete, onEdit }) {
                     <TrendingDown className="w-5 h-5 text-[#f43f5e]" />
                   )}
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-semibold">{trans.category}</h3>
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                    <h3 className="font-semibold truncate">{trans.category}</h3>
                     <span className="text-xs text-muted-foreground">
                       {format(new Date(trans.date), 'MMM dd, yyyy')}
                     </span>
                   </div>
                   {trans.description && (
-                    <p className="text-sm text-muted-foreground mt-1">{trans.description}</p>
+                    <p className="text-sm text-muted-foreground mt-1 line-clamp-1">{trans.description}</p>
                   )}
                 </div>
               </div>
-              <div className="flex items-center gap-4">
-                <span className={`font-mono font-bold text-lg ${
+              <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4">
+                <span className={`font-mono font-bold text-base sm:text-lg ${
                   trans.type === 'income' ? 'text-[#10b981]' : 'text-[#f43f5e]'
                 }`}>
                   {trans.type === 'income' ? '+' : '-'}{formatCurrency(trans.amount)}
                 </span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => onEdit(trans)}
-                  className="hover:bg-[#10b981]/10 hover:text-[#10b981]"
-                  data-testid={`edit-transaction-${trans.id}`}
-                >
-                  <Edit className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => onDelete(trans.id)}
-                  className="hover:bg-[#f43f5e]/10 hover:text-[#f43f5e]"
-                  data-testid={`delete-transaction-${trans.id}`}
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onEdit(trans)}
+                    className="hover:bg-[#10b981]/10 hover:text-[#10b981] h-8 w-8 sm:h-10 sm:w-10"
+                    data-testid={`edit-transaction-${trans.id}`}
+                  >
+                    <Edit className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onDelete(trans.id)}
+                    className="hover:bg-[#f43f5e]/10 hover:text-[#f43f5e] h-8 w-8 sm:h-10 sm:w-10"
+                    data-testid={`delete-transaction-${trans.id}`}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
               </div>
             </div>
           ))}
