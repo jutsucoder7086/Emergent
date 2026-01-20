@@ -332,7 +332,7 @@ export default function Dashboard() {
             <select
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="bg-[#27272a] border border-white/10 rounded-md px-4 py-2 text-sm focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50 outline-none"
+              className="bg-card border border-border rounded-md px-4 py-2 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none"
               data-testid="month-selector"
             >
               {months.map((month, idx) => (
@@ -347,7 +347,7 @@ export default function Dashboard() {
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="bg-[#27272a] border border-white/10 rounded-md px-4 py-2 text-sm focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/50 outline-none"
+              className="bg-card border border-border rounded-md px-4 py-2 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none"
               data-testid="year-selector"
             >
               {[2024, 2025, 2026].map((year) => (
