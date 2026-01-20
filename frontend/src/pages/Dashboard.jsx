@@ -477,7 +477,7 @@ export default function Dashboard() {
             {summary && <SummaryCards summary={summary} />}
 
             {/* Charts Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 mt-4 sm:mt-6">
               {/* Monthly Bar Chart */}
               <div className="lg:col-span-8">
                 <MonthlyBarChart transactions={transactions} selectedMonth={selectedMonth} selectedYear={selectedYear} />
