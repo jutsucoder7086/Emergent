@@ -166,7 +166,7 @@ export default function ProfileModal({ open, onClose, onProfileUpdate, initialPr
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="bg-[#18181b] border-[#27272a] text-[#fafafa] max-w-2xl max-h-[90vh] overflow-y-auto scrollbar-hide" data-testid="profile-modal">
+      <DialogContent className="bg-[#18181b] border-[#27272a] text-[#fafafa] max-w-2xl max-h-[90vh] overflow-y-auto scrollbar-hide w-[95vw] sm:w-full" data-testid="profile-modal">
         <div className="relative">
           {/* Profile Header - View Mode */}
           {!isEditing ? (
